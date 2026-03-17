@@ -1,0 +1,702 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Berber Sefo - Online Randevu</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #0f0f23 0%, #1a1a2e 50%, #16213e 100%);
+            min-height: 100vh;
+            color: #e2e8f0;
+        }
+
+        /* ADMIN PANEL */
+        .admin-panel {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.95);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 2000;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s ease;
+        }
+
+        .admin-panel.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .admin-login {
+            background: rgba(255,255,255,0.1);
+            backdrop-filter: blur(20px);
+            padding: 50px 40px;
+            border-radius: 20px;
+            border: 1px solid rgba(255,255,255,0.2);
+            text-align: center;
+            max-width: 400px;
+            width: 90%;
+        }
+
+        .admin-login h2 {
+            color: #f8fafc;
+            margin-bottom: 30px;
+            font-size: 1.8em;
+        }
+
+        .admin-login input {
+            width: 100%;
+            padding: 15px 20px;
+            margin-bottom: 20px;
+            background: rgba(255,255,255,0.1);
+            border: 1px solid rgba(255,255,255,0.3);
+            border-radius: 12px;
+            color: white;
+            font-size: 1em;
+        }
+
+        .admin-login input::placeholder {
+            color: #94a3b8;
+        }
+
+        .admin-login button {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, #3b82f6, #1d4ed8);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            font-size: 1em;
+        }
+
+        .admin-dashboard {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: rgba(15,23,42,0.98);
+            backdrop-filter: blur(20px);
+            border-radius: 16px;
+            border: 1px solid rgba(255,255,255,0.1);
+            padding: 25px;
+            min-width: 380px;
+            max-height: 80vh;
+            overflow-y: auto;
+            z-index: 1500;
+            transform: translateX(450px);
+            transition: all 0.3s ease;
+            box-shadow: 0 25px 50px rgba(0,0,0,0.5);
+        }
+
+        .admin-dashboard.show {
+            transform: translateX(0);
+        }
+
+        .admin-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .admin-title {
+            font-size: 1.3em;
+            font-weight: 600;
+            color: #f8fafc;
+        }
+
+        .close-admin {
+            background: none;
+            border: none;
+            color: #94a3b8;
+            font-size: 1.5em;
+            cursor: pointer;
+            padding: 5px;
+        }
+
+        .admin-notification {
+            background: linear-gradient(135deg, #10b981, #059669);
+            color: white;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            font-weight: 500;
+            font-size: 0.95em;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.8; }
+        }
+
+        .appointment-item {
+            background: rgba(255,255,255,0.05);
+            padding: 18px;
+            margin-bottom: 12px;
+            border-radius: 12px;
+            border-left: 4px solid #3b82f6;
+            transition: all 0.2s ease;
+        }
+
+        .appointment-item:hover {
+            background: rgba(255,255,255,0.08);
+            transform: translateX(5px);
+        }
+
+        .appointment-name {
+            font-weight: 600;
+            margin-bottom: 5px;
+            color: #f8fafc;
+        }
+
+        .appointment-details {
+            font-size: 0.9em;
+            color: #94a3b8;
+            line-height: 1.4;
+        }
+
+        /* ANA SİTE */
+        body {
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(20px);
+            border-radius: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            overflow: hidden;
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.3);
+        }
+
+        .header {
+            background: linear-gradient(135deg, #1e3a8a 0%, #3b82f6 100%);
+            padding: 50px 40px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(45deg, transparent 30%, rgba(255,255,255,0.1) 50%, transparent 70%);
+            animation: shine 3s infinite;
+        }
+
+        @keyframes shine {
+            0% { transform: translateX(-100%); }
+            100% { transform: translateX(100%); }
+        }
+
+        .header h1 {
+            font-size: 2.8em;
+            font-weight: 700;
+            margin-bottom: 10px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .header p {
+            font-size: 1.2em;
+            opacity: 0.9;
+            position: relative;
+            z-index: 1;
+        }
+
+        .barbers {
+            display: flex;
+            justify-content: space-around;
+            padding: 50px 40px;
+            background: rgba(255, 255, 255, 0.02);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .barber-card {
+            text-align: center;
+            padding: 30px 20px;
+            flex: 1;
+            max-width: 250px;
+            transition: all 0.3s ease;
+            cursor: default;
+        }
+
+        .barber-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .barber-photo {
+            width: 100px;
+            height: 100px;
+            background: linear-gradient(135deg, #3b82f6, #1e40af);
+            border-radius: 50%;
+            margin: 0 auto 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2em;
+            font-weight: 600;
+            color: white;
+            box-shadow: 0 10px 30px rgba(59, 130, 246, 0.3);
+        }
+
+        .barber-name {
+            font-size: 1.4em;
+            font-weight: 600;
+            color: #f8fafc;
+            margin-bottom: 5px;
+        }
+
+        .barber-title {
+            color: #94a3b8;
+            font-size: 0.95em;
+        }
+
+        .booking-section {
+            padding: 70px 50px;
+        }
+
+        .section-title {
+            text-align: center;
+            font-size: 2.2em;
+            font-weight: 600;
+            margin-bottom: 45px;
+            color: #f8fafc;
+        }
+
+        .form-group {
+            margin-bottom: 30px;
+        }
+
+        label {
+            display: block;
+            font-weight: 500;
+            color: #e2e8f0;
+            margin-bottom: 12px;
+            font-size: 1em;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 18px 22px;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 14px;
+            color: #f8fafc;
+            font-size: 1em;
+            backdrop-filter: blur(10px);
+            transition: all 0.3s ease;
+        }
+
+        input::placeholder {
+            color: #94a3b8;
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: #3b82f6;
+            background: rgba(255, 255, 255, 0.15);
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+        }
+
+        .time-slots {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(105px, 1fr));
+            gap: 14px;
+            margin-top: 15px;
+        }
+
+        .time-slot {
+            padding: 16px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 12px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 500;
+            background: rgba(255, 255, 255, 0.05);
+            color: #e2e8f0;
+        }
+
+        .time-slot:hover:not(.booked):not(.selected) {
+            background: rgba(59, 130, 246, 0.2);
+            border-color: #3b82f6;
+            transform: translateY(-2px);
+        }
+
+        .time-slot.booked {
+            background: rgba(239, 68, 68, 0.2) !important;
+            color: #fca5a5;
+            border-color: #ef4444;
+            cursor: not-allowed;
+        }
+
+        .time-slot.selected {
+            background: linear-gradient(135deg, #3b82f6, #1d4ed8) !important;
+            color: white;
+            border-color: #3b82f6;
+            box-shadow: 0 5px 15px rgba(59, 130, 246, 0.3);
+        }
+
+        .book-btn {
+            width: 100%;
+            padding: 20px;
+            background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%);
+            color: white;
+            border: none;
+            border-radius: 14px;
+            font-size: 1.15em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .book-btn:hover:not(:disabled) {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 30px rgba(59, 130, 246, 0.4);
+        }
+
+        .book-btn:disabled {
+            background: rgba(71, 85, 105, 0.5);
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .success-message {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            color: white;
+            padding: 22px;
+            border-radius: 14px;
+            text-align: center;
+            margin-bottom: 35px;
+            display: none;
+            font-weight: 500;
+            font-size: 1.05em;
+        }
+
+        .admin-toggle {
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            background: linear-gradient(135deg, #ef4444, #dc2626);
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 0.9em;
+            z-index: 1000;
+            box-shadow: 0 10px 25px rgba(239,68,68,0.4);
+            transition: all 0.3s ease;
+        }
+
+        .admin-toggle:hover {
+            transform: scale(1.05);
+            box-shadow: 0 15px 35px rgba(239,68,68,0.5);
+        }
+
+        @media (max-width: 768px) {
+            .header h1 { font-size: 2.2em; }
+            .barbers { flex-direction: column; gap: 25px; padding: 40px 25px; }
+            .booking-section { padding: 50px 30px; }
+            .time-slots { grid-template-columns: repeat(3, 1fr); gap: 12px; }
+            .admin-dashboard { 
+                right: 10px; 
+                left: 10px; 
+                top: 10px; 
+                max-height: 90vh;
+                min-width: auto;
+                width: calc(100% - 20px);
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- ADMIN BUTONU -->
+    <button class="admin-toggle" onclick="toggleAdminPanel()">🔐 Admin</button>
+
+    <!-- ADMIN GİRİŞ EKRANI -->
+    <div class="admin-panel" id="adminPanel">
+        <div class="admin-login">
+            <h2>Admin Girişi</h2>
+            <input type="password" id="adminPassword" placeholder="Şifreyi giriniz">
+            <button onclick="loginAdmin()">Giriş Yap</button>
+        </div>
+    </div>
+
+    <!-- ADMIN PANELİ -->
+    <div class="admin-dashboard" id="adminDashboard">
+        <div class="admin-header">
+            <div class="admin-title">📋 Admin Paneli</div>
+            <button class="close-admin" onclick="closeAdmin()">×</button>
+        </div>
+        <div id="adminNotification" class="admin-notification" style="display: none;"></div>
+        <div id="adminAppointments"></div>
+    </div>
+
+    <!-- ANA SİTE -->
+    <div class="container">
+        <div class="header">
+            <h1>Berber Sefo</h1>
+            <p>Online Randevu Sistemi</p>
+        </div>
+
+        <div class="barbers">
+            <div class="barber-card">
+                <div class="barber-photo">HB</div>
+                <div class="barber-name">Hakan Batakbaşı</div>
+                <div class="barber-title"></div>
+            </div>
+            <div class="barber-card">
+                <div class="barber-photo">S</div>
+                <div class="barber-name">Seyfettin</div>
+                <div class="barber-title"></div>
+            </div>
+            <div class="barber-card">
+                <div class="barber-photo">CB</div>
+                <div class="barber-name">Cihan Batakbaşı</div>
+                <div class="barber-title"></div>
+            </div>
+        </div>
+
+        <div class="booking-section">
+            <h2 class="section-title">Online Randevu</h2>
+            
+            <div class="success-message" id="successMessage">
+                Randevunuz başarıyla oluşturuldu
+            </div>
+
+            <form id="bookingForm">
+                <div class="form-group">
+                    <label>Ad Soyad</label>
+                    <input type="text" id="customerName" placeholder="Adınızı ve soyadınızı giriniz" required>
+                </div>
+
+                <div class="form-group">
+                    <label>Telefon Numarası</label>
+                    <input type="tel" id="phone" placeholder="5XX XXX XX XX" required>
+                </div>
+
+                <div class="form-group">
+                    <label>Randevu Tarihi</label>
+                    <input type="date" id="date" required>
+                </div>
+
+                <div class="form-group">
+                    <label>Berber</label>
+                    <select id="barber" required>
+                        <option value="">Berber seçiniz</option>
+                        <option value="Hakan Batakbaşı">Hakan Batakbaşı</option>
+                        <option value="Seyfettin">Seyfettin</option>
+                        <option value="Cihan Batakbaşı">Cihan Batakbaşı</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>Saat</label>
+                    <div class="time-slots" id="timeSlots"></div>
+                </div>
+
+                <button type="submit" class="book-btn" id="bookBtn" disabled>Randevu Al</button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+               const ADMIN_PASSWORD = '1234'; // Şifreyi buradan değiştirin
+        const timeSlots = ['09.00', '10.00', '11.00', '12.00', '13.00', '14.00', '15.00', '16.00', '17.00', '18.00', '19.00', '20.00', '21.00'];
+        let appointments = JSON.parse(localStorage.getItem('appointments')) || {};
+        let selectedTime = null;
+        let isAdminLoggedIn = false;
+
+        const today = new Date().toISOString().split('T')[0];
+        document.getElementById('date').min = today;
+
+        // ADMIN FONKSİYONLARI
+        function toggleAdminPanel() {
+            document.getElementById('adminPanel').classList.toggle('active');
+        }
+
+        function loginAdmin() {
+            const password = document.getElementById('adminPassword').value;
+            if (password === ADMIN_PASSWORD) {
+                document.getElementById('adminPanel').classList.remove('active');
+                document.getElementById('adminDashboard').classList.add('show');
+                isAdminLoggedIn = true;
+                updateAdminDashboard();
+                showAdminNotification('✅ Admin paneli açıldı');
+            } else {
+                alert('❌ Yanlış şifre!');
+                document.getElementById('adminPassword').value = '';
+            }
+        }
+
+        function closeAdmin() {
+            document.getElementById('adminDashboard').classList.remove('show');
+            isAdminLoggedIn = false;
+        }
+
+        function updateAdminDashboard() {
+            const container = document.getElementById('adminAppointments');
+            container.innerHTML = '';
+
+            const appointmentList = Object.values(appointments).sort((a, b) => {
+                return new Date(b.date) - new Date(a.date);
+            });
+
+            if (appointmentList.length === 0) {
+                container.innerHTML = '<div style="text-align:center; color:#94a3b8; padding:40px;">Henüz randevu yok</div>';
+                return;
+            }
+
+            appointmentList.forEach(apt => {
+                const div = document.createElement('div');
+                div.className = 'appointment-item';
+                div.innerHTML = `
+                    <div class="appointment-name">${apt.name}</div>
+                    <div class="appointment-details">
+                        📅 ${apt.date} | 🕒 ${apt.time}<br>
+                        💈 ${apt.barber} | 📱 ${apt.phone}
+                    </div>
+                `;
+                container.appendChild(div);
+            });
+        }
+
+        function showAdminNotification(message) {
+            const notif = document.getElementById('adminNotification');
+            notif.textContent = message;
+            notif.style.display = 'block';
+            setTimeout(() => {
+                notif.style.display = 'none';
+            }, 3000);
+        }
+
+        // MÜŞTERİ FONKSİYONLARI
+        function initTimeSlots(date, barber) {
+            const timeSlotsContainer = document.getElementById('timeSlots');
+            timeSlotsContainer.innerHTML = '';
+
+            timeSlots.forEach(time => {
+                const slot = document.createElement('div');
+                slot.className = 'time-slot';
+                slot.textContent = time;
+                slot.dataset.time = time;
+
+                const key = `${date}_${barber}_${time}`;
+                if (appointments[key]) {
+                    slot.classList.add('booked');
+                }
+
+                slot.addEventListener('click', () => selectTimeSlot(slot));
+                timeSlotsContainer.appendChild(slot);
+            });
+        }
+
+        function selectTimeSlot(slot) {
+            if (slot.classList.contains('booked')) return;
+
+            document.querySelectorAll('.time-slot').forEach(s => s.classList.remove('selected'));
+            slot.classList.add('selected');
+            selectedTime = slot.dataset.time;
+            document.getElementById('bookBtn').disabled = false;
+        }
+
+        function saveAppointment() {
+            const name = document.getElementById('customerName').value;
+            const phone = document.getElementById('phone').value;
+            const date = document.getElementById('date').value;
+            const barber = document.getElementById('barber').value;
+            const time = selectedTime;
+
+            if (!name || !phone || !date || !barber || !time) return;
+
+            const key = `${date}_${barber}_${time}`;
+            
+            if (appointments[key]) {
+                alert('❌ Bu saat zaten dolu!');
+                return;
+            }
+
+            // Randevuyu kaydet
+            appointments[key] = { name, phone, date, barber, time };
+            localStorage.setItem('appointments', JSON.stringify(appointments));
+            
+            // Müşteri başarı mesajı
+            document.getElementById('successMessage').style.display = 'block';
+            setTimeout(() => {
+                document.getElementById('successMessage').style.display = 'none';
+            }, 3000);
+            
+            // ADMIN BİLDİRİMİ (sadece admin görür)
+            if (isAdminLoggedIn) {
+                showAdminNotification(`🔔 ${name} (${phone}) - ${date} ${time}`);
+                updateAdminDashboard();
+            }
+            
+            // Formu temizle
+            document.getElementById('bookingForm').reset();
+            document.getElementById('bookBtn').disabled = true;
+            selectedTime = null;
+        }
+
+        // EVENT LISTENERLAR
+        document.getElementById('date').addEventListener('change', function() {
+            const date = this.value;
+            const barber = document.getElementById('barber').value;
+            if (date && barber) initTimeSlots(date, barber);
+        });
+
+        document.getElementById('barber').addEventListener('change', function() {
+            const date = document.getElementById('date').value;
+            const barber = this.value;
+            if (date && barber) initTimeSlots(date, barber);
+        });
+
+        document.getElementById('bookingForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            saveAppointment();
+        });
+
+        // ESC tuşu ile admin panelini kapat
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') {
+                closeAdmin();
+            }
+        });
+
+        // Sayfa yüklendiğinde admin dashboard güncelle
+        if (localStorage.getItem('adminLoggedIn') === 'true') {
+            isAdminLoggedIn = true;
+            document.getElementById('adminDashboard').classList.add('show');
+            updateAdminDashboard();
+        }
+    </script>
+</body>
+</html>
